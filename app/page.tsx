@@ -1,69 +1,99 @@
 'use client';
 
 import Image from 'next/image';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
-const categories = ['All', 'People', 'Places', 'Moments', 'Personal'] as const;
+const categories = ['ALL', 'PORTRAIT', 'SCENE', 'LIFE', 'PRIVATE WORK'] as const;
 type Category = (typeof categories)[number];
-const photographs: Array<{ src: string; title: string; category: Exclude<Category, 'All'>; year: string }> = [
-  { src: '/images/01.jpg', title: 'Early Light', category: 'Moments', year: '2025' },
-  { src: '/images/02.jpg', title: 'After Dark', category: 'Places', year: '2026' },
-  { src: '/images/03.jpg', title: 'A Quiet Distance', category: 'Personal', year: '2025' },
-  { src: '/images/04.jpg', title: 'Blue Hour', category: 'Moments', year: '2026' },
-  { src: '/images/05.jpg', title: 'Passing By', category: 'People', year: '2026' },
-  { src: '/images/06.jpg', title: 'November, 07:16', category: 'Places', year: '2024' },
-  { src: '/images/07.jpg', title: 'One Minute Later', category: 'Personal', year: '2024' },
-  { src: '/images/08.jpg', title: 'On the Way', category: 'People', year: '2025' },
-  { src: '/images/09.jpg', title: 'Still Here', category: 'Personal', year: '2026' },
-];
+
+const photographs = [
+  { src: '/images/01.jpg', category: 'SCENE' },
+  { src: '/images/02.jpg', category: 'LIFE' },
+  { src: '/images/03.jpg', category: 'PRIVATE WORK' },
+  { src: '/images/04.jpg', category: 'SCENE' },
+  { src: '/images/05.jpg', category: 'PORTRAIT' },
+  { src: '/images/06.jpg', category: 'LIFE' },
+  { src: '/images/07.jpg', category: 'PRIVATE WORK' },
+  { src: '/images/08.jpg', category: 'PORTRAIT' },
+  { src: '/images/09.jpg', category: 'PRIVATE WORK' },
+] as const;
 
 export default function Home() {
-  const [active, setActive] = useState<Category>('All');
-  const [menuOpen, setMenuOpen] = useState(false);
-  const visible = active === 'All' ? photographs : photographs.filter((photo) => photo.category === active);
+  const [active, setActive] = useState<Category>('ALL');
+  const [selected, setSelected] = useState<(typeof photographs)[number] | null>(null);
+  const [about, setAbout] = useState(false);
+  const visible = active === 'ALL' ? photographs : photographs.filter((photo) => photo.category === active);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && (setSelected(null), setAbout(false));
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   return (
-    <main>
-      <header className="site-header">
-        <a className="identity" href="#top" aria-label="张柳摄影作品集首页">
-          <span className="identity-cn">张柳</span><span className="identity-en">ZHANG LIU / PHOTOGRAPHY</span>
-        </a>
-        <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen}>{menuOpen ? 'Close' : 'Menu'}</button>
-        <nav className={menuOpen ? 'nav open' : 'nav'} aria-label="摄影作品分类">
+    <main className="portfolio-shell">
+      <aside className="sidebar">
+        <div className="brand">
+          <a href="#top" onClick={() => { setActive('ALL'); setAbout(false); }}>
+            <span className="brand-cn">张柳</span>
+            <span>ZHANG LIU</span>
+            <span>PHOTOGRAPHER</span>
+          </a>
+        </div>
+
+        <nav aria-label="作品分类">
           {categories.map((category) => (
-            <button key={category} className={active === category ? 'active' : ''} onClick={() => { setActive(category); setMenuOpen(false); }}>{category}</button>
+            <button key={category} className={!about && active === category ? 'active' : ''} onClick={() => { setActive(category); setAbout(false); }}>
+              {category}
+            </button>
           ))}
-          <a href="#about">About</a>
         </nav>
-      </header>
 
-      <section id="top" className="intro" aria-labelledby="intro-title">
-        <p className="eyebrow">SELECTED WORKS / 2024—2026</p>
-        <h1 id="intro-title">在日常经过之前，<br />先把它看清楚。</h1>
-        <p className="intro-en">Photographs of people, places,<br />and the quiet space in between.</p>
-        <span className="scroll-mark" aria-hidden="true">↓</span>
-      </section>
+        <div className="side-footer">
+          <button className={about ? 'active' : ''} onClick={() => setAbout(true)}>PROFILE</button>
+          <a href="mailto:hello@example.com">CONTACT</a>
+          <span>© ZHANG LIU</span>
+        </div>
+      </aside>
 
-      <section className="gallery" aria-live="polite">
-        {visible.map((photo, index) => (
-          <figure className={`photo photo-${index % 5}`} key={photo.src}>
-            <div className="image-wrap"><Image src={photo.src} alt={photo.title} fill sizes="(max-width: 700px) 100vw, 72vw" priority={index < 2} /></div>
-            <figcaption><span>{String(index + 1).padStart(2, '0')} / {photo.title}</span><span>{photo.category} · {photo.year}</span></figcaption>
-          </figure>
-        ))}
-      </section>
+      <section id="top" className="content">
+        <header className="mobile-header">
+          <button onClick={() => { setActive('ALL'); setAbout(false); }}>张柳 / ZHANG LIU</button>
+          <button onClick={() => setAbout(!about)}>{about ? 'WORKS' : 'PROFILE'}</button>
+        </header>
 
-      <section id="about" className="about">
-        <p className="eyebrow">ABOUT</p>
-        <div className="about-grid">
-          <h2>我拍摄那些<br />差一点被忽略的瞬间。</h2>
-          <div className="about-copy">
-            <p>张柳，摄影创作者。关注人、地方与日常生活中的细小情绪。这里先放下一个开始，之后再慢慢长成完整的系列。</p>
-            <a href="mailto:hello@example.com">Contact / 联系我 ↗</a>
+        {about ? (
+          <article className="profile">
+            <p className="profile-label">PROFILE</p>
+            <h1>张柳<br /><span>ZHANG LIU</span></h1>
+            <div className="profile-copy">
+              <p>关注人、地方，以及日常生活中差一点被忽略的瞬间。</p>
+              <p>Based in China.<br />Available for portrait, editorial and personal projects.</p>
+            </div>
+          </article>
+        ) : (
+          <div className="image-grid" aria-live="polite">
+            {visible.map((photo, index) => (
+              <button className="thumb" key={photo.src} onClick={() => setSelected(photo)} aria-label={`查看作品 ${index + 1}`}>
+                <Image src={photo.src} alt="" fill sizes="(max-width: 700px) 50vw, 32vw" priority={index < 9} />
+              </button>
+            ))}
           </div>
+        )}
+
+        <div className="mobile-categories">
+          {categories.map((category) => <button key={category} className={!about && active === category ? 'active' : ''} onClick={() => { setActive(category); setAbout(false); }}>{category}</button>)}
         </div>
       </section>
-      <footer><span>© 2026 ZHANG LIU</span><a href="#top">BACK TO TOP ↑</a></footer>
+
+      {selected && (
+        <div className="lightbox" role="dialog" aria-modal="true" aria-label="照片大图" onClick={() => setSelected(null)}>
+          <button className="close" onClick={() => setSelected(null)}>CLOSE ×</button>
+          <div className="lightbox-image" onClick={(event) => event.stopPropagation()}>
+            <Image src={selected.src} alt="" fill sizes="95vw" priority />
+          </div>
+        </div>
+      )}
     </main>
   );
 }
